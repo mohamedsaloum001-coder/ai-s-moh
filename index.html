@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق الأسئلة - Student Q&A App</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+            background: #0f0f0f;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+
+        .container {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+            border-radius: 24px;
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6),
+                        0 0 60px rgba(255, 255, 255, 0.1);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+            background: linear-gradient(135deg, #fcfcfc 0%, #ffffff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 32px;
+            margin-bottom: 12px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: #a0a0a0;
+            font-size: 14px;
+            margin-bottom: 15px;
+            font-weight: 400;
+        }
+
+        .server-status {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .server-status.online {
+            background: rgba(34, 197, 94, 0.15);
+            color: #86efac;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .server-status.offline {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #e0e0e0;
+            font-weight: 600;
+            font-size: 15px;
+            letter-spacing: 0.3px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            background: rgba(255, 255, 255, 0.05);
+            color: #f0f0f0;
+        }
+
+        input[type="text"]::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15),
+                        inset 0 0 20px rgba(255, 255, 255, 0.08);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+            color: #0f0f0f;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: left 0.4s ease;
+        }
+
+        .btn-submit:hover::before {
+            left: 100%;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 35px rgba(255, 255, 255, 0.3),
+                        0 0 40px rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .btn-clear {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-clear:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-clear:active {
+            transform: translateY(0);
+        }
+
+        .results-section {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            border-left: 3px solid #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .question-label {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 600;
+        }
+
+        .question-text {
+            color: #f0f0f0;
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .answer-box {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            padding: 22px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .answer-label {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 600;
+        }
+
+        .answer-text {
+            color: #e0e0e0;
+            font-size: 16px;
+            line-height: 1.8;
+            word-break: break-word;
+        }
+
+        .confidence {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 13px;
+            color: #a0a0a0;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(135deg, #ffffff, #e0e0e0);
+            border-radius: 50%;
+            margin: 0 3px;
+            animation: blink 1.4s infinite;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .loading:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .loading:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes blink {
+            0%, 80%, 100% {
+                opacity: 0.4;
+            }
+            40% {
+                opacity: 1;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #888;
+            padding: 50px 20px;
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+        .language-toggle {
+            text-align: center;
+            margin-top: 28px;
+            padding-top: 28px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .lang-btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: #c0c0c0;
+            padding: 8px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: 0.3px;
+        }
+
+        .lang-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .lang-btn.active {
+            background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+            color: #0f0f0f;
+            border-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .lang-btn.active:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 600px) {
+            .container {
+                padding: 24px;
+                border-radius: 18px;
+            }
+
+            .header h1 {
+                font-size: 26px;
+                margin-bottom: 8px;
+            }
+
+            .header p {
+                font-size: 13px;
+            }
+
+            .input-group {
+                margin-bottom: 18px;
+            }
+
+            label {
+                font-size: 14px;
+                margin-bottom: 8px;
+            }
+
+            input[type="text"] {
+                padding: 12px 14px;
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+
+            .button-group {
+                flex-direction: column;
+                gap: 10px;
+                margin-bottom: 24px;
+            }
+
+            button {
+                padding: 12px 16px;
+                font-size: 14px;
+            }
+
+            .question-box {
+                padding: 14px;
+                margin-bottom: 12px;
+            }
+
+            .answer-box {
+                padding: 16px;
+            }
+
+            .answer-text {
+                font-size: 15px;
+                line-height: 1.6;
+            }
+
+            .empty-state {
+                padding: 40px 16px;
+                font-size: 14px;
+            }
+
+            .language-toggle {
+                margin-top: 20px;
+                padding-top: 20px;
+            }
+
+            .lang-btn {
+                padding: 7px 14px;
+                font-size: 11px;
+            }
+        }
+
+        .footer {
+            text-align: center;
+            color: #a0a0a0;
+            font-size: 12px;
+            margin-top: 15px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 id="appTitle">تطبيق الأسئلة</h1>
+            <p id="appSubtitle">اسأل أي سؤال واحصل على الإجابة</p>
+            <div id="serverStatus" class="server-status" style="display: none;"></div>
+        </div>
+
+        <div class="input-group">
+            <label for="questionInput" id="labelQuestion">اكتب سؤالك هنا:</label>
+            <input 
+                type="text" 
+                id="questionInput" 
+                placeholder="مثال: ما هي عملية البناء الضوئي؟"
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="button-group">
+            <button class="btn-submit" id="submitBtn" onclick="askQuestion()">احصل على الإجابة</button>
+            <button class="btn-clear" id="clearBtn" onclick="clearResults()">مسح</button>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <div class="question-box">
+                <div class="question-label" id="yourQuestion">سؤالك:</div>
+                <div class="question-text" id="displayQuestion"></div>
+            </div>
+
+            <div class="answer-box">
+                <div class="answer-label" id="answerLabel">الإجابة:</div>
+                <div class="answer-text" id="displayAnswer"></div>
+                <div class="confidence" id="confidence"></div>
+            </div>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+            <p id="emptyText">اكتب سؤالك واضغط على "احصل على الإجابة"</p>
+        </div>
+
+        <div class="language-toggle">
+            <button class="lang-btn active" id="arBtn" onclick="setLanguage('ar')">العربية</button>
+            <button class="lang-btn" id="enBtn" onclick="setLanguage('en')">English</button>
+            <button class="lang-btn" id="frBtn" onclick="setLanguage('fr')">Français</button>
+        </div>
+
+        <footer class="footer">
+            © <span id="year"></span> Mohamed Saloum. All rights reserved.
+        </footer>
+    </div>
+
+    <script>
+        let currentLanguage = localStorage.getItem('language') || 'ar';
+
+        const translations = {
+            ar: {
+                appTitle: 'تطبيق الأسئلة',
+                appSubtitle: 'اسأل أي سؤال واحصل على الإجابة',
+                labelQuestion: 'اكتب سؤالك هنا:',
+                placeholder: 'مثال: ما هي عملية البناء الضوئي؟',
+                submitBtn: 'احصل على الإجابة',
+                clearBtn: 'مسح',
+                yourQuestion: 'سؤالك:',
+                answerLabel: 'الإجابة:',
+                emptyText: 'اكتب سؤالك واضغط على "احصل على الإجابة"',
+                error: 'خطأ',
+                serverOnline: '✓ متصل بالخادم',
+                serverOffline: '✗ الخادم غير متصل',
+                fromAI: 'من الذكاء الاصطناعي',
+                fromLocal: 'من قاعدة البيانات',
+                fromLive: 'بيانات حية من الإنترنت'
+            },
+            en: {
+                appTitle: 'Student Q&A App',
+                appSubtitle: 'Ask any question and get an answer',
+                labelQuestion: 'Type your question here:',
+                placeholder: 'Example: What is photosynthesis?',
+                submitBtn: 'Get Answer',
+                clearBtn: 'Clear',
+                yourQuestion: 'Your Question:',
+                answerLabel: 'Answer:',
+                emptyText: 'Type your question and click "Get Answer"',
+                error: 'Error',
+                serverOnline: '✓ Server Connected',
+                serverOffline: '✗ Server Offline',
+                fromAI: 'From AI',
+                fromLocal: 'From Database',
+                fromLive: 'Live Internet Data'
+            },
+            fr: {
+                appTitle: 'Application de questions',
+                appSubtitle: 'Posez une question et obtenez une réponse',
+                labelQuestion: 'Écrivez votre question ici:',
+                placeholder: 'Exemple: Qu\'est-ce que la photosynthèse?',
+                submitBtn: 'Obtenir la réponse',
+                clearBtn: 'Effacer',
+                yourQuestion: 'Votre question:',
+                answerLabel: 'Réponse:',
+                emptyText: 'Écrivez votre question et cliquez sur "Obtenir la réponse"',
+                error: 'Erreur',
+                serverOnline: '✓ Serveur connecté',
+                serverOffline: '✗ Serveur déconnecté',
+                fromAI: 'De l\'intelligence artificielle',
+                fromLocal: 'De la base de données',
+                fromLive: 'Données en direct d\'Internet'
+            }
+        };
+
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            
+            // Update button states
+            document.getElementById('arBtn').classList.toggle('active', lang === 'ar');
+            document.getElementById('enBtn').classList.toggle('active', lang === 'en');
+            document.getElementById('frBtn').classList.toggle('active', lang === 'fr');
+            
+            // Update text
+            const t = translations[lang];
+            document.getElementById('appTitle').textContent = t.appTitle;
+            document.getElementById('appSubtitle').textContent = t.appSubtitle;
+            document.getElementById('labelQuestion').textContent = t.labelQuestion;
+            document.getElementById('questionInput').placeholder = t.placeholder;
+            document.getElementById('submitBtn').textContent = t.submitBtn;
+            document.getElementById('clearBtn').textContent = t.clearBtn;
+            document.getElementById('yourQuestion').textContent = t.yourQuestion;
+            document.getElementById('answerLabel').textContent = t.answerLabel;
+            document.getElementById('emptyText').textContent = t.emptyText;
+            
+            // Update document direction
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = lang;
+
+            // Save to localStorage
+            localStorage.setItem('language', lang);
+        }
+
+        // Initialize language on page load
+        setLanguage(currentLanguage);
+
+        // Check server status on page load
+        window.addEventListener('load', checkServerStatus);
+
+        async function checkServerStatus() {
+            try {
+                const response = await fetch('http://localhost:3000/api/health');
+                if (response.ok) {
+                    updateServerStatus(true);
+                } else {
+                    updateServerStatus(false);
+                }
+            } catch (error) {
+                updateServerStatus(false);
+            }
+        }
+
+        function updateServerStatus(isOnline) {
+            const statusElement = document.getElementById('serverStatus');
+            const t = translations[currentLanguage];
+            
+            if (isOnline) {
+                statusElement.textContent = t.serverOnline;
+                statusElement.className = 'server-status online';
+                statusElement.style.display = 'inline-block';
+            } else {
+                statusElement.textContent = t.serverOffline;
+                statusElement.className = 'server-status offline';
+                statusElement.style.display = 'inline-block';
+            }
+        }
+
+        async function askQuestion() {
+            const question = document.getElementById('questionInput').value.trim();
+            
+            if (!question) {
+                alert(currentLanguage === 'ar' ? 'الرجاء كتابة سؤال' : 'Please enter a question');
+                return;
+            }
+
+            // Show loading state
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading"></span><span class="loading"></span><span class="loading"></span>';
+
+            try {
+                const response = await fetch('http://localhost:3000/api/answer', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        question: question,
+                        language: currentLanguage
+                    })
+                });
+
+                if (!response.ok) {
+                    let errorData;
+                    try {
+                        errorData = await response.json();
+                    } catch (parseError) {
+                        errorData = { error: `HTTP ${response.status}: ${response.statusText}` };
+                    }
+
+                    console.error('API Error:', errorData);
+                    const t = translations[currentLanguage];
+
+                    document.getElementById('displayQuestion').textContent = question;
+                    document.getElementById('displayAnswer').textContent = `${t.error}: ${errorData.error || 'Unknown error'}`;
+                    
+                    resultsSection.classList.add('active');
+                    emptyState.classList.remove('active');
+                    return;
+                }
+
+                const data = await response.json();
+                const answer = data.answer;
+                const source = data.source;
+
+                // Display results
+                const resultsSection = document.getElementById('resultsSection');
+                const emptyState = document.getElementById('emptyState');
+
+                document.getElementById('displayQuestion').textContent = question;
+                document.getElementById('displayAnswer').textContent = answer;
+                
+                const t = translations[currentLanguage];
+                let sourceText = '';
+                switch(source) {
+                    case 'live':
+                        sourceText = t.fromLive;
+                        break;
+                    case 'openai':
+                        sourceText = t.fromAI;
+                        break;
+                    default:
+                        sourceText = t.fromLocal;
+                }
+                const noteText = data.note ? ` (${data.note})` : '';
+                document.getElementById('confidence').textContent = `📊 ${sourceText}${noteText}`;
+                
+                resultsSection.classList.add('active');
+                emptyState.classList.remove('active');
+
+            } catch (error) {
+                console.error('Error:', error);
+                const resultsSection = document.getElementById('resultsSection');
+                const emptyState = document.getElementById('emptyState');
+                const t = translations[currentLanguage];
+
+                document.getElementById('displayQuestion').textContent = question;
+                document.getElementById('displayAnswer').textContent = `${t.error}: ${error.message}. ${currentLanguage === 'ar' ? 'تأكد من أن الخادم يعمل.' : 'Make sure the server is running.'}`;
+                
+                resultsSection.classList.add('active');
+                emptyState.classList.remove('active');
+            } finally {
+                // Reset button
+                submitBtn.disabled = false;
+                submitBtn.textContent = translations[currentLanguage].submitBtn;
+            }
+        }
+
+        function clearResults() {
+            document.getElementById('questionInput').value = '';
+            document.getElementById('resultsSection').classList.remove('active');
+            document.getElementById('emptyState').classList.add('active');
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('questionInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                askQuestion();
+            }
+        });
+
+        // Set current year in footer
+        document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+</body>
+</html>
